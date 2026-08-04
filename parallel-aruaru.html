@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>パラレルあるある会議</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg-top:#0b0730;
+    --bg-mid:#1c1352;
+    --bg-bottom:#241b4e;
+    --cyan:#4fd8ff;
+    --pink:#ff4fd8;
+    --purple:#a78bfa;
+    --yellow:#ffd93d;
+    --card-bg:rgba(255,255,255,0.07);
+    --card-border:rgba(167,139,250,0.45);
+    --text-main:#f4f2ff;
+    --text-dim:#b9b3e0;
+    --shadow:0 8px 0 rgba(0,0,0,0.35);
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Zen Maru Gothic', sans-serif;
+    color:var(--text-main);
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(167,139,250,0.25), transparent 55%),
+      radial-gradient(ellipse at 85% 20%, rgba(255,79,216,0.18), transparent 50%),
+      linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bottom) 100%);
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  h1,h2,h3,.display{ font-family:'Dela Gothic One', 'Zen Maru Gothic', sans-serif; }
+
+  /* ---------- 星々 ---------- */
+  .stars{
+    position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
+  }
+  .stars span{
+    position:absolute;
+    width:3px; height:3px;
+    background:#fff;
+    border-radius:50%;
+    opacity:0.7;
+    animation:twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle{ 0%,100%{opacity:0.2;} 50%{opacity:1;} }
+
+  .bg-deco{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+  .bg-deco span{
+    position:absolute; font-size:2.4rem; opacity:0.5;
+    animation:float 8s ease-in-out infinite;
+    filter:drop-shadow(0 0 10px rgba(167,139,250,0.5));
+  }
+  .bg-deco span:nth-child(1){ top:8%; left:10%; font-size:2.8rem; animation-delay:0s; }
+  .bg-deco span:nth-child(2){ top:16%; right:12%; animation-delay:1.4s; }
+  .bg-deco span:nth-child(3){ top:62%; left:6%; animation-delay:2.2s; font-size:2rem; }
+  .bg-deco span:nth-child(4){ top:76%; right:10%; animation-delay:0.7s; }
+  .bg-deco span:nth-child(5){ top:40%; right:6%; animation-delay:1.9s; font-size:1.9rem; }
+
+  @keyframes float{
+    0%,100%{ transform:translateY(0) rotate(-4deg); }
+    50%{ transform:translateY(-16px) rotate(4deg); }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .bg-deco span, .stars span{ animation:none; }
+    *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+  }
+
+  .app{
+    position:relative; z-index:1;
+    max-width:480px; margin:0 auto; min-height:100vh;
+    padding:20px 16px 40px; display:flex; flex-direction:column;
+  }
+
+  header.title-block{ text-align:center; margin-bottom:18px; }
+  header.title-block .eyebrow{
+    display:inline-block; background:linear-gradient(90deg,var(--cyan),var(--purple));
+    color:#0b0730; font-weight:700; font-size:0.72rem;
+    padding:4px 14px; border-radius:999px; margin-bottom:10px; letter-spacing:0.06em;
+  }
+  header.title-block h1{
+    font-size:1.4rem; line-height:1.5; margin:0; color:#fff;
+    text-shadow:0 0 14px rgba(167,139,250,0.8), 0 0 4px rgba(255,79,216,0.6);
+  }
+  header.title-block h1 .accent{ color:var(--cyan); }
+
+  .card{
+    background:var(--card-bg);
+    backdrop-filter:blur(6px);
+    border-radius:22px;
+    padding:20px 18px;
+    box-shadow:var(--shadow);
+    border:2px solid var(--card-border);
+    margin-bottom:16px;
+    position:relative;
+  }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    width:100%; padding:14px 18px;
+    font-family:'Zen Maru Gothic',sans-serif; font-weight:700; font-size:1rem;
+    color:#0b0730;
+    background:linear-gradient(90deg, var(--cyan), var(--purple));
+    border:none; border-radius:16px;
+    box-shadow:0 5px 0 #5b3fa0;
+    cursor:pointer; transition:transform .08s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn:active{ transform:translateY(4px); box-shadow:0 1px 0 #5b3fa0; }
+  .btn.secondary{
+    background:transparent; color:var(--text-main);
+    box-shadow:0 5px 0 rgba(255,255,255,0.15);
+    border:2px solid var(--purple);
+  }
+  .btn.secondary:active{ box-shadow:0 1px 0 rgba(255,255,255,0.15); }
+  .btn.winner{ background:linear-gradient(90deg, var(--yellow), var(--pink)); box-shadow:0 5px 0 #8a3f6a; }
+  .btn:disabled{ background:#3a3560; box-shadow:0 5px 0 #221d40; cursor:not-allowed; color:#7a749c; }
+
+  input[type="text"], textarea{
+    width:100%; padding:13px 14px; font-size:1rem; font-family:inherit;
+    border:2px solid var(--purple); border-radius:14px;
+    background:rgba(255,255,255,0.08); color:var(--text-main);
+    margin-bottom:12px;
+  }
+  input::placeholder, textarea::placeholder{ color:var(--text-dim); }
+  input[type="text"]:focus, textarea:focus{ outline:3px solid var(--cyan); border-color:var(--cyan); }
+  label{ font-weight:700; font-size:0.85rem; color:var(--cyan); display:block; margin-bottom:6px; }
+
+  .hint{ font-size:0.82rem; color:var(--text-dim); margin-top:6px; }
+  .badge{
+    display:inline-block; background:linear-gradient(90deg,var(--pink),var(--purple));
+    color:#fff; font-weight:700; font-size:0.75rem; padding:3px 10px; border-radius:999px;
+  }
+
+  /* ルームコード：ワームホール風バッジ */
+  .warp-code{
+    width:150px; height:150px; margin:6px auto 14px; border-radius:50%;
+    background:conic-gradient(from 0deg, var(--purple), var(--pink), var(--cyan), var(--purple));
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    position:relative; box-shadow:0 0 30px rgba(167,139,250,0.6);
+  }
+  .warp-code::before{
+    content:''; position:absolute; inset:10px; border-radius:50%;
+    background:var(--bg-mid);
+  }
+  .warp-code small, .warp-code strong{ position:relative; z-index:1; color:#fff; }
+  .warp-code small{ font-size:0.68rem; opacity:0.85; }
+  .warp-code strong{ font-size:1.9rem; letter-spacing:0.08em; }
+
+  .player-list{ list-style:none; padding:0; margin:0; }
+  .player-list li{
+    display:flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,0.06); border-radius:12px; padding:9px 12px; margin-bottom:8px;
+    font-weight:700; border:2px solid rgba(167,139,250,0.3);
+  }
+  .player-list li .dot{ width:10px; height:10px; border-radius:50%; background:var(--cyan); box-shadow:0 0 6px var(--cyan); }
+  .player-list li.empty{ opacity:0.4; font-weight:500; border-style:dashed; }
+
+  .role-badge-center{ text-align:center; }
+  .role-emoji{ font-size:3.2rem; display:block; margin-bottom:6px; }
+
+  .theme-box{
+    background:rgba(255,255,255,0.08);
+    border:2px dashed var(--pink);
+    border-radius:16px; padding:16px; font-size:1.02rem; line-height:1.7; margin-bottom:14px;
+  }
+  .theme-box .planet{ font-size:1.3rem; margin-right:6px; }
+
+  .theme-option{
+    display:block; width:100%; text-align:left;
+    background:rgba(255,255,255,0.06);
+    border:2px solid var(--purple); border-radius:16px;
+    padding:14px; margin-bottom:12px; cursor:pointer;
+    font-family:inherit; font-size:0.95rem; color:var(--text-main);
+    transition:transform .08s ease;
+  }
+  .theme-option:active{ transform:translateY(3px); }
+
+  .answer-card{
+    background:rgba(255,255,255,0.07);
+    border:2px solid var(--cyan);
+    border-radius:16px; padding:14px; margin-bottom:12px;
+    cursor:pointer; text-align:left; width:100%;
+    font-family:inherit; color:var(--text-main); font-size:0.95rem;
+  }
+  .answer-card .label{
+    display:inline-block; background:var(--cyan); color:#0b0730; font-weight:700;
+    font-size:0.72rem; padding:2px 9px; border-radius:999px; margin-bottom:8px;
+  }
+  .answer-card.revealed{ border-color:var(--yellow); }
+  .answer-card .writer{ font-size:0.78rem; color:var(--yellow); margin-top:6px; }
+
+  .progress-note{
+    text-align:center; font-size:0.85rem; color:var(--text-dim); margin:10px 0;
+  }
+
+  .winner-banner{ text-align:center; padding:20px 10px; }
+  .winner-banner .trophy{ font-size:3.6rem; display:block; margin-bottom:6px; }
+  .scoreboard{ list-style:none; padding:0; margin:14px 0 0; }
+  .scoreboard li{
+    display:flex; justify-content:space-between;
+    background:rgba(255,255,255,0.06); border-radius:10px; padding:8px 12px; margin-bottom:6px;
+    font-weight:700; border:2px solid rgba(167,139,250,0.3);
+  }
+
+  .footer-note{ text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:auto; padding-top:20px; }
+  .waiting-msg{ text-align:center; padding:30px 10px; }
+  .waiting-msg .ufo{ font-size:3rem; display:block; margin-bottom:10px; animation:float 4s ease-in-out infinite; }
+
+  .error-box{
+    background:rgba(255,79,79,0.15); border:2px solid #ff6a6a; color:#ffb3b3;
+    border-radius:12px; padding:10px 14px; font-size:0.85rem; margin-bottom:12px;
+  }
+
+  .test-switcher{
+    position:sticky; top:0; z-index:5;
+    background:rgba(167,139,250,0.15);
+    border:2px dashed var(--cyan); border-radius:14px; padding:10px 12px; margin-bottom:14px;
+  }
+  .test-switcher .test-label{ display:block; font-size:0.75rem; font-weight:700; color:var(--cyan); margin-bottom:6px; }
+  .switch-chip-row{ display:flex; flex-wrap:wrap; gap:6px; }
+  .switch-chip{
+    border:2px solid var(--pink); background:transparent; color:var(--text-main);
+    font-weight:700; font-size:0.8rem; padding:6px 12px; border-radius:999px; cursor:pointer;
+  }
+  .switch-chip.active{ background:var(--pink); color:#fff; }
+</style>
+</head>
+<body>
+
+<div class="stars" aria-hidden="true" id="stars"></div>
+<div class="bg-deco" aria-hidden="true">
+  <span>🪐</span><span>🛸</span><span>🌌</span><span>🌀</span><span>✨</span>
+</div>
+
+<div class="app" id="app"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+/* =========================================================================
+   1. Firebase設定
+   ここに自分のFirebaseプロジェクトの設定値を入れてください（SETUP.md参照）。
+   前作「夏休み なぜなにボドゲ相談室」と同じFirebaseプロジェクトを使う場合は
+   Realtime Databaseは共通のまま、rooms/ のコード体系が別なので競合しません。
+   ========================================================================= */
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+  projectId: "YOUR_PROJECT_ID",
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+/* =========================================================================
+   2. お題データ（ないないあるある）
+   ========================================================================= */
+const NAINAI_THEMES = [
+  "宇宙でお葬式をするときのあるある",
+  "お母さんが合コンにいるときのあるある",
+  "自分がカレーの具になったときのあるある",
+  "幽霊が確定申告をするときのあるある",
+  "犬が上司になったときのあるある",
+  "タイムマシンが渋滞にはまったときのあるある",
+  "竜宮城にWi-Fiがないときのあるある",
+  "サンタクロースが労働基準監督署に呼ばれたときのあるある",
+  "桃太郎がクラウドファンディングで鬼退治の資金を集めたときのあるある",
+  "自分の分身が増殖しすぎたときのあるある",
+  "雲の上に引っ越したときのあるある",
+  "ロボットが反抗期を迎えたときのあるある",
+  "異世界に転生したのに何の能力ももらえなかったときのあるある",
+  "自分の心の声が全部字幕で出るようになったときのあるある",
+  "猫が会社の飲み会に参加したときのあるある",
+  "冷蔵庫の中の食材たちが人間関係を持っていたときのあるある",
+  "宇宙人が地球に観光に来たときのあるある",
+  "家の中の家具が夜中に会議をしていたときのあるある",
+  "自分の影が独立して働き始めたときのあるある",
+  "パラレルワールドの自分と同居することになったときのあるある",
+  "恐竜が満員電車で通勤していたときのあるある",
+  "天使と悪魔が同じシェアハウスに住んでいたときのあるある",
+  "妖怪が就職活動をしているときのあるある",
+  "AIが失恋したときのあるある",
+  "鏡の中の自分が反抗期になったときのあるある",
+  "神様がクレーム対応をしているときのあるある",
+  "ドラゴンが人間の学校に転校してきたときのあるある",
+  "自分の人生にナレーションがついたときのあるある",
+  "夢の中の登場人物たちがストライキを起こしたときのあるある",
+  "記憶喪失になった主人公が実は宇宙人だったときのあるある"
+];
+
+/* =========================================================================
+   3. ユーティリティ
+   ========================================================================= */
+function getPlayerId(){
+  let pid = localStorage.getItem('paralleru_pid');
+  if(!pid){ pid = 'p_' + Math.random().toString(36).slice(2,10); localStorage.setItem('paralleru_pid', pid); }
+  return pid;
+}
+const MY_PID = getPlayerId();
+const MIN_PLAYERS = 2;
+const MAX_PLAYERS = 6;
+
+let testMode = (sessionStorage.getItem('paralleru_testmode') === '1');
+let activeTestPid = sessionStorage.getItem('paralleru_active_test_pid') || MY_PID;
+function actingPid(){ return (testMode && activeTestPid) ? activeTestPid : MY_PID; }
+function setActingPid(pid){ activeTestPid = pid; sessionStorage.setItem('paralleru_active_test_pid', pid); }
+
+function randomRoomCode(){ return String(Math.floor(1000 + Math.random()*9000)); }
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function pickThemeOptions(used){
+  const remain = NAINAI_THEMES.filter(t => !used.includes(t));
+  const pool = remain.length >= 3 ? remain : NAINAI_THEMES;
+  return shuffle(pool).slice(0,3);
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* 背景の星をランダム生成 */
+(function initStars(){
+  const el = document.getElementById('stars');
+  let html = '';
+  for(let i=0;i<40;i++){
+    const top = Math.random()*100, left = Math.random()*100, delay = Math.random()*3;
+    html += `<span style="top:${top}%;left:${left}%;animation-delay:${delay}s;"></span>`;
+  }
+  el.innerHTML = html;
+})();
+
+/* =========================================================================
+   4. アプリの状態
+   ========================================================================= */
+let currentRoomCode = localStorage.getItem('paralleru_room') || null;
+let roomRef = null;
+let roomData = null;
+let localScreen = currentRoomCode ? 'room' : 'top';
+let joinError = '';
+let answerDraft = '';
+
+const appEl = document.getElementById('app');
+
+/* =========================================================================
+   5. Firebase操作
+   ========================================================================= */
+function watchRoom(code){
+  if(roomRef) roomRef.off();
+  roomRef = db.ref('rooms_parallel/' + code);
+  roomRef.on('value', snap => { roomData = snap.val(); render(); });
+}
+
+function createRoom(name, isTest, testCount){
+  const code = randomRoomCode();
+  const pid = MY_PID;
+  const players = { [pid]: { name: name, joinOrder: 0 } };
+  if(isTest){
+    const extra = Math.max(0, Math.min(MAX_PLAYERS, testCount || 4) - 1);
+    for(let i=0;i<extra;i++){
+      const dummyPid = 'test_' + Math.random().toString(36).slice(2,8);
+      players[dummyPid] = { name:'プレイヤー'+(i+2), joinOrder:i+1 };
+    }
+  }
+  const initial = {
+    createdAt: Date.now(), phase:'lobby', players: players,
+    round:0, currentMasterIndex:0, usedThemes:[]
+  };
+  db.ref('rooms_parallel/' + code).set(initial).then(() => {
+    localStorage.setItem('paralleru_room', code);
+    if(isTest){ testMode=true; sessionStorage.setItem('paralleru_testmode','1'); setActingPid(pid); }
+    currentRoomCode = code; localScreen='room'; watchRoom(code); render();
+  });
+}
+
+function joinRoom(code, name){
+  const ref = db.ref('rooms_parallel/' + code);
+  ref.once('value').then(snap => {
+    const data = snap.val();
+    if(!data){ joinError = 'その部屋番号は見つかりませんでした'; render(); return; }
+    const players = data.players || {};
+    if(players[MY_PID]){
+      localStorage.setItem('paralleru_room', code);
+      currentRoomCode = code; localScreen='room'; watchRoom(code); render();
+      return;
+    }
+    const count = Object.keys(players).length;
+    if(count >= MAX_PLAYERS){ joinError = `この部屋はすでに${MAX_PLAYERS}人集まっています`; render(); return; }
+    if(data.phase !== 'lobby'){ joinError = 'この部屋はすでにゲームが始まっています'; render(); return; }
+    ref.child('players/' + MY_PID).set({ name:name, joinOrder:count }).then(() => {
+      localStorage.setItem('paralleru_room', code);
+      currentRoomCode = code; localScreen='room'; joinError='';
+      watchRoom(code); render();
+    });
+  });
+}
+
+function leaveRoom(){
+  if(roomRef) roomRef.off();
+  localStorage.removeItem('paralleru_room');
+  sessionStorage.removeItem('paralleru_testmode');
+  sessionStorage.removeItem('paralleru_active_test_pid');
+  testMode=false; activeTestPid=MY_PID;
+  currentRoomCode=null; roomData=null; roomRef=null; localScreen='top';
+  render();
+}
+
+function setupRound(data){
+  const players = data.players;
+  const pids = Object.keys(players).sort((a,b)=>players[a].joinOrder-players[b].joinOrder);
+  const masterOrder = data.masterOrder || pids;
+  const masterIndex = data.currentMasterIndex || 0;
+  const masterPid = masterOrder[masterIndex % masterOrder.length];
+
+  const used = data.usedThemes || [];
+  const themeOptions = pickThemeOptions(used);
+
+  return {
+    phase:'select',
+    masterOrder, currentMasterIndex: masterIndex,
+    masterPid,
+    themeOptions,
+    selectedTheme: null,
+    answers: {},
+    answerDisplayOrder: null,
+    winnerPid: null,
+    round: (data.round||0) + 1
+  };
+}
+
+function startGame(){
+  roomRef.transaction(data => {
+    if(!data) return data;
+    if(data.phase !== 'lobby') return;
+    const players = data.players || {};
+    if(Object.keys(players).length < MIN_PLAYERS) return;
+    const pids = Object.keys(players).sort((a,b)=>players[a].joinOrder-players[b].joinOrder);
+    data.masterOrder = pids;
+    data.currentMasterIndex = 0;
+    data.usedThemes = data.usedThemes || [];
+    data.scores = data.scores || {};
+    Object.assign(data, setupRound(data));
+    return data;
+  });
+}
+
+function selectTheme(theme){
+  roomRef.transaction(data => {
+    if(!data || data.phase !== 'select') return;
+    data.selectedTheme = theme;
+    data.usedThemes = (data.usedThemes||[]).concat([theme]);
+    data.phase = 'answering';
+    data.answers = {};
+    return data;
+  });
+}
+
+function submitAnswer(text){
+  roomRef.transaction(data => {
+    if(!data || data.phase !== 'answering') return;
+    if(data.masterPid === actingPid()) return; // 親は回答しない
+    data.answers = data.answers || {};
+    data.answers[actingPid()] = text;
+    const players = data.players || {};
+    const nonMasterCount = Object.keys(players).length - 1;
+    const answeredCount = Object.keys(data.answers).length;
+    if(answeredCount >= nonMasterCount){
+      data.phase = 'reveal';
+      data.answerDisplayOrder = shuffle(Object.keys(data.answers));
+    }
+    return data;
+  });
+}
+
+function forceReveal(){
+  roomRef.transaction(data => {
+    if(!data || data.phase !== 'answering') return;
+    data.phase = 'reveal';
+    data.answerDisplayOrder = shuffle(Object.keys(data.answers || {}));
+    return data;
+  });
+}
+
+function pickWinner(pid){
+  roomRef.transaction(data => {
+    if(!data || data.phase !== 'reveal') return;
+    data.winnerPid = pid;
+    data.phase = 'roundEnd';
+    data.scores = data.scores || {};
+    data.scores[pid] = (data.scores[pid]||0) + 1;
+    return data;
+  });
+}
+
+function nextRound(){
+  roomRef.transaction(data => {
+    if(!data || data.phase !== 'roundEnd') return;
+    data.currentMasterIndex = ((data.currentMasterIndex||0)+1) % data.masterOrder.length;
+    Object.assign(data, setupRound(data));
+    return data;
+  });
+}
+
+/* =========================================================================
+   6. 画面描画
+   ========================================================================= */
+function render(){
+  if(localScreen === 'top'){ appEl.innerHTML = renderTop(); bindTopEvents(); return; }
+  if(!roomData){
+    appEl.innerHTML = `<div class="waiting-msg"><span class="ufo">🛸</span>部屋の情報を読み込み中…</div>`;
+    return;
+  }
+  appEl.innerHTML = renderRoom(roomData);
+  bindRoomEvents(roomData);
+}
+
+function renderTop(){
+  return `
+  <header class="title-block">
+    <span class="eyebrow">PARALLEL PARTY GAME</span>
+    <h1>パラレル<br><span class="accent">あるある</span>会議</h1>
+  </header>
+  <div class="card">
+    <label for="name-input">あなたの名前（ニックネーム）</label>
+    <input type="text" id="name-input" placeholder="例）たろう" maxlength="10">
+    ${joinError ? `<div class="error-box">${escapeHtml(joinError)}</div>` : ''}
+    <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin-bottom:8px;">
+      <input type="checkbox" id="test-mode-check" style="width:18px;height:18px;">
+      🧪 テストモード（1台で試す）
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin-bottom:12px;font-size:0.85rem;">
+      テスト人数：
+      <select id="test-player-count" style="padding:6px 10px;border-radius:8px;border:2px solid var(--purple);background:rgba(255,255,255,0.08);color:var(--text-main);">
+        ${[2,3,4,5,6].map(n => `<option value="${n}" ${n===4?'selected':''}>${n}人</option>`).join('')}
+      </select>
+    </label>
+    <button class="btn" id="create-btn">🌀 ルームを作る</button>
+    <div class="hint" style="text-align:center;margin:10px 0;">ー または ー</div>
+    <input type="text" id="code-input" placeholder="部屋番号（4桁）" maxlength="4" inputmode="numeric">
+    <button class="btn secondary" id="join-btn">🛸 ルームに参加する</button>
+  </div>
+  <p class="footer-note">2〜6人で遊べます（最大6人）</p>
+  `;
+}
+
+function bindTopEvents(){
+  const nameInput = document.getElementById('name-input');
+  document.getElementById('create-btn').onclick = () => {
+    const name = nameInput.value.trim();
+    if(!name){ alert('名前を入力してください'); return; }
+    const isTest = document.getElementById('test-mode-check').checked;
+    const testCount = Number(document.getElementById('test-player-count').value);
+    createRoom(name, isTest, testCount);
+  };
+  document.getElementById('join-btn').onclick = () => {
+    const name = nameInput.value.trim();
+    const code = document.getElementById('code-input').value.trim();
+    if(!name){ alert('名前を入力してください'); return; }
+    if(!/^\d{4}$/.test(code)){ alert('4桁の部屋番号を入力してください'); return; }
+    joinRoom(code, name);
+  };
+}
+
+function renderRoom(data){
+  const players = data.players || {};
+  const isMaster = data.masterPid === actingPid();
+
+  let body = '';
+  if(data.phase === 'lobby' || !data.phase){
+    body = renderLobby(data, players);
+  } else if(data.phase === 'select'){
+    body = isMaster ? renderMasterSelect(data) : renderWaiting('🌀 親がお題を選んでいます…');
+  } else if(data.phase === 'answering'){
+    body = isMaster ? renderMasterAnswering(data, players) : renderPlayerAnswering(data);
+  } else if(data.phase === 'reveal'){
+    body = isMaster ? renderMasterReveal(data) : renderPlayerReveal(data);
+  } else if(data.phase === 'roundEnd'){
+    body = renderRoundEnd(data, players, isMaster);
+  } else {
+    body = `<div class="card">不明な状態です</div>`;
+  }
+
+  return `
+  ${renderTestSwitcher(data, players)}
+  <header class="title-block">
+    <span class="eyebrow">ROOM ${escapeHtml(currentRoomCode)}</span>
+    <h1 style="font-size:1.1rem;">パラレル<span class="accent">あるある</span>会議</h1>
+  </header>
+  ${body}
+  <div style="text-align:center;margin-top:22px;">
+    <button class="btn secondary" id="leave-btn" style="max-width:240px;margin:0 auto;">🚪 部屋を退出する</button>
+  </div>
+  `;
+}
+
+function renderTestSwitcher(data, players){
+  if(!testMode) return '';
+  const pids = Object.keys(players).sort((a,b)=>(players[a].joinOrder||0)-(players[b].joinOrder||0));
+  const buttons = pids.map(pid => `
+    <button class="switch-chip ${pid===actingPid()?'active':''}" data-switch-pid="${pid}">
+      ${escapeHtml(players[pid].name)}
+    </button>`).join('');
+  return `<div class="test-switcher"><span class="test-label">🧪 視点切り替え：</span><div class="switch-chip-row">${buttons}</div></div>`;
+}
+
+function renderLobby(data, players){
+  const pids = Object.keys(players).sort((a,b)=>players[a].joinOrder-players[b].joinOrder);
+  const list = pids.map(pid => {
+    const isMe = pid === actingPid();
+    return `<li><span class="dot"></span>${escapeHtml(players[pid].name)}${isMe?'（あなた）':''}</li>`;
+  }).join('') || `<li class="empty">参加待ち…</li>`;
+
+  const ready = pids.length >= MIN_PLAYERS;
+  const full = pids.length >= MAX_PLAYERS;
+  let startLabel;
+  if(full) startLabel = '🌌 ゲームを始める';
+  else if(ready) startLabel = `🌌 ゲームを始める（現在${pids.length}人）`;
+  else startLabel = `あと${MIN_PLAYERS - pids.length}人待っています…`;
+
+  return `
+  <div class="card" style="text-align:center;">
+    <div class="warp-code"><small>ROOM CODE</small><strong>${escapeHtml(currentRoomCode)}</strong></div>
+    <p class="hint">この番号を残りのメンバーに伝えてください（2〜6人）</p>
+  </div>
+  <div class="card">
+    <ul class="player-list">${list}</ul>
+    <p class="hint">現在${pids.length}人参加中（最大${MAX_PLAYERS}人）</p>
+  </div>
+  <button class="btn" id="start-btn" ${ready?'':'disabled'}>${startLabel}</button>
+  `;
+}
+
+function renderWaiting(msg){
+  return `<div class="card waiting-msg"><span class="ufo">🛸</span><p>${msg}</p></div>`;
+}
+
+function renderMasterSelect(data){
+  const opts = data.themeOptions.map((t,i) => `
+    <button class="theme-option" data-idx="${i}"><span class="planet">🪐</span>${escapeHtml(t)}</button>
+  `).join('');
+  return `
+  <div class="card">
+    <span class="badge">あなたは親（進行役）です 🌀</span>
+    <h2 style="font-size:1.02rem;margin:12px 0 6px;">今回のお題を選んでください</h2>
+    ${opts}
+  </div>`;
+}
+
+function renderMasterAnswering(data, players){
+  const nonMasterCount = Object.keys(players).length - 1;
+  const answeredCount = Object.keys(data.answers||{}).length;
+  return `
+  <div class="card">
+    <span class="badge">あなたは親（進行役）です 🌀</span>
+    <div class="theme-box" style="margin-top:12px;"><span class="planet">🪐</span>お題：${escapeHtml(data.selectedTheme)}</div>
+    <p class="progress-note">回答受付中… ${answeredCount} / ${nonMasterCount} 人が送信済み</p>
+    <button class="btn secondary" id="force-reveal-btn">⏩ 回答を締め切って発表する</button>
+  </div>`;
+}
+
+function renderPlayerAnswering(data){
+  const myAnswer = (data.answers||{})[actingPid()];
+  if(myAnswer !== undefined){
+    return `
+    <div class="card">
+      <div class="theme-box"><span class="planet">🪐</span>お題：${escapeHtml(data.selectedTheme)}</div>
+      <div class="waiting-msg"><span class="ufo">✅</span><p>回答を送信しました！他のメンバーを待っています…</p></div>
+    </div>`;
+  }
+  return `
+  <div class="card">
+    <div class="theme-box"><span class="planet">🪐</span>お題：${escapeHtml(data.selectedTheme)}</div>
+    <label for="answer-input">あなたの「あるある」を入力してください</label>
+    <textarea id="answer-input" rows="3" placeholder="例）気圧のせいで棺のフタが浮いてしまう…"></textarea>
+    <button class="btn" id="submit-answer-btn">🚀 送信する</button>
+    <p class="hint">回答は匿名で親に表示されます</p>
+  </div>`;
+}
+
+function renderMasterReveal(data){
+  const cards = data.answerDisplayOrder.map((pid,i) => `
+    <button class="answer-card" data-pid="${pid}">
+      <span class="label">回答${String.fromCharCode(65+i)}</span><br>
+      ${escapeHtml(data.answers[pid])}
+    </button>
+  `).join('');
+  return `
+  <div class="card">
+    <span class="badge">あなたは親（進行役）です 🌀</span>
+    <div class="theme-box" style="margin-top:12px;"><span class="planet">🪐</span>お題：${escapeHtml(data.selectedTheme)}</div>
+    <p class="hint" style="margin-bottom:10px;">ベストな「あるある」をタップして選んでください</p>
+    ${cards}
+  </div>`;
+}
+
+function renderPlayerReveal(data){
+  const cards = data.answerDisplayOrder.map((pid,i) => `
+    <div class="answer-card" style="cursor:default;">
+      <span class="label">回答${String.fromCharCode(65+i)}</span><br>
+      ${escapeHtml(data.answers[pid])}
+    </div>
+  `).join('');
+  return `
+  <div class="card">
+    <div class="theme-box"><span class="planet">🪐</span>お題：${escapeHtml(data.selectedTheme)}</div>
+    <p class="hint" style="margin-bottom:10px;">親がベストアンサーを選んでいます…</p>
+    ${cards}
+  </div>`;
+}
+
+function renderRoundEnd(data, players, isMaster){
+  const pids = Object.keys(players).sort((a,b)=>players[a].joinOrder-players[b].joinOrder);
+  const scores = data.scores || {};
+  const winnerName = players[data.winnerPid] ? players[data.winnerPid].name : '???';
+  const board = pids.map(pid => `<li><span>${escapeHtml(players[pid].name)}</span><span>🏆 ${scores[pid]||0}</span></li>`).join('');
+  return `
+  <div class="card winner-banner">
+    <span class="trophy">🏆</span>
+    <h2 style="margin:0 0 4px;">優勝は「${escapeHtml(winnerName)}」！</h2>
+    <p class="hint">お題：${escapeHtml(data.selectedTheme)}</p>
+    <div class="theme-box" style="text-align:left;margin-top:12px;">${escapeHtml(data.answers[data.winnerPid])}</div>
+    <ul class="scoreboard">${board}</ul>
+  </div>
+  ${isMaster ? `<button class="btn" id="next-round-btn">▶️ 次のお題へ（親交代）</button>` : renderWaiting('親が次のお題に進むのを待っています…')}
+  `;
+}
+
+/* =========================================================================
+   7. イベントバインド
+   ========================================================================= */
+function bindRoomEvents(data){
+  const startBtn = document.getElementById('start-btn');
+  if(startBtn) startBtn.onclick = startGame;
+
+  const leaveBtn = document.getElementById('leave-btn');
+  if(leaveBtn) leaveBtn.onclick = leaveRoom;
+
+  document.querySelectorAll('.theme-option').forEach(btn => {
+    btn.onclick = () => selectTheme(data.themeOptions[Number(btn.dataset.idx)]);
+  });
+
+  const submitBtn = document.getElementById('submit-answer-btn');
+  if(submitBtn){
+    submitBtn.onclick = () => {
+      const val = document.getElementById('answer-input').value.trim();
+      if(!val){ alert('回答を入力してください'); return; }
+      submitAnswer(val);
+    };
+  }
+
+  const forceBtn = document.getElementById('force-reveal-btn');
+  if(forceBtn) forceBtn.onclick = forceReveal;
+
+  document.querySelectorAll('.answer-card[data-pid]').forEach(btn => {
+    btn.onclick = () => pickWinner(btn.dataset.pid);
+  });
+
+  const nextBtn = document.getElementById('next-round-btn');
+  if(nextBtn) nextBtn.onclick = nextRound;
+
+  document.querySelectorAll('[data-switch-pid]').forEach(btn => {
+    btn.onclick = () => { setActingPid(btn.dataset.switchPid); render(); };
+  });
+}
+
+/* =========================================================================
+   8. 起動
+   ========================================================================= */
+if(currentRoomCode){ watchRoom(currentRoomCode); } else { render(); }
+</script>
+</body>
+</html>
